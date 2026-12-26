@@ -19,16 +19,24 @@ export async function POST(req: NextRequest) {
 
         const audioFile = formData.get("audioFile") as File;
 
+        const translate = formData.get("translate") === "true";
+
         if (!audioFile) {
             return NextResponse.json({ error: "No audio file provided" }, { status: 400 })
         }
         const mode = formData.get("mode") as string || "casual";
 
-        const transcription = await groq.audio.transcriptions.create({
-            file: audioFile,
-            model: "whisper-large-v3-turbo",
-            language: "en"
-        })
+        const transcription = translate
+            ? await groq.audio.translations.create({
+                file: audioFile,
+                model: "whisper-large-v3",
+            })
+            : await groq.audio.transcriptions.create({
+                file: audioFile,
+                model: "whisper-large-v3-turbo",
+                language: "en",
+            });
+
         const rawText = transcription.text;
         if (!rawText.trim()) {
             return NextResponse.json({ raw: "", cleaned: "" });

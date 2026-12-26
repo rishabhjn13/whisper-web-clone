@@ -12,6 +12,7 @@ export default function Home() {
   const [cleanedText, setCleanedText] = useState("");
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [translateToEnglish, setTranslateToEnglish] = useState(false);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
@@ -66,6 +67,7 @@ export default function Home() {
       const formData = new FormData();
       formData.append("audioFile", audioFile);
       formData.append("mode", mode);
+      formData.append("translate", String(translateToEnglish));
 
       const res = await fetch("/api/process-audio", {
         method: "POST",
@@ -103,7 +105,7 @@ export default function Home() {
             Whisper Web Clone
           </h1>
           <p className="mt-1 text-sm text-zinc-500">
-            Groq Whisper STT + Llama Cleanup
+            Groq Whisper STT + GPT-OSS Cleanup
           </p>
         </div>
 
@@ -114,15 +116,29 @@ export default function Home() {
               key={item}
               onClick={() => setMode(item)}
               disabled={isRecording || isProcessing}
-              className={`rounded-full px-4 py-1.5 text-sm font-medium capitalize transition ${
-                mode === item
+              className={`rounded-full px-4 py-1.5 text-sm font-medium capitalize transition ${mode === item
                   ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-black"
                   : "border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
-              }`}
+                }`}
             >
               {item}
             </button>
           ))}
+        </div>
+
+        <div className="flex justify-center">
+          <button
+            onClick={() => setTranslateToEnglish((prev) => !prev)}
+            disabled={isRecording || isProcessing}
+            className={`rounded-full border px-4 py-1 text-xs font-medium transition disabled:opacity-50 ${translateToEnglish
+                ? "border-emerald-600 bg-emerald-600 text-white"
+                : "border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+              }`}
+          >
+            {translateToEnglish
+              ? "Hindi / Hinglish → English: ON"
+              : "Hindi / Hinglish → English: OFF"}
+          </button>
         </div>
 
         {/* Record / Stop Button */}
@@ -130,17 +146,16 @@ export default function Home() {
           <button
             onClick={isRecording ? stopRecording : startRecording}
             disabled={isProcessing}
-            className={`rounded-full px-8 py-3 text-sm font-semibold text-white transition disabled:opacity-50 ${
-              isRecording
+            className={`rounded-full px-8 py-3 text-sm font-semibold text-white transition disabled:opacity-50 ${isRecording
                 ? "bg-red-600 hover:bg-red-700"
                 : "bg-blue-600 hover:bg-blue-700"
-            }`}
+              }`}
           >
             {isProcessing
               ? "Processing..."
               : isRecording
-              ? "Stop Recording"
-              : "Start Recording"}
+                ? "Stop Recording"
+                : "Start Recording"}
           </button>
         </div>
 
@@ -162,7 +177,7 @@ export default function Home() {
           <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
             <div className="mb-2 flex items-center justify-between">
               <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                Cleaned Output (Llama)
+                Cleaned Output (GPT-OSS)
               </h2>
               {cleanedText && (
                 <button
